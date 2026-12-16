@@ -33,7 +33,7 @@ test("renders build, API/UI metrics, report status, and unavailable history", as
     workspace,
     env: {
       BUILD_NUMBER: "42",
-      BUILD_URL: "https://jenkins.example/job/sam/42/",
+      BUILD_URL: "https://github.com/MarwanSultan/samgov-devsecops-qa/actions/runs/42",
       DASHBOARD_BUILD_STATUS: "SUCCESS",
       DASHBOARD_EXPECTED_SUITES: "api,ui",
       DASHBOARD_STRICT: "true",
@@ -81,5 +81,7 @@ test("renders build, API/UI metrics, report status, and unavailable history", as
   assert.equal(await page.locator("#api-total").textContent(), "1");
   assert.equal(await page.locator("#ui-total").textContent(), "1");
   assert.equal(await page.locator("#audit-status").textContent(), "SUCCESS");
+  assert.equal(await page.locator("#actions-link").getAttribute("href"), "https://github.com/MarwanSultan/samgov-devsecops-qa/actions/runs/42");
+  assert.equal(await page.locator("#artifacts-link").getAttribute("href"), "https://github.com/MarwanSultan/samgov-devsecops-qa/actions/runs/42");
   assert.equal(await page.locator("#history-empty").isVisible(), true);
 });

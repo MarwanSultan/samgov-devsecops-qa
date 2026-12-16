@@ -21,14 +21,12 @@
       <section class="page-heading" aria-labelledby="page-title">
         <div>
           <p class="eyebrow">ENGINEERING QUALITY</p>
-          <h1 id="page-title">Pipeline dashboard</h1>
-          <p id="build-subtitle" class="muted">Loading Jenkins build data…</p>
+          <h1 id="page-title">Workflow dashboard</h1>
+          <p id="build-subtitle" class="muted">Loading GitHub Actions run data…</p>
         </div>
         <nav class="report-links" aria-label="Detailed reports">
-          <a id="jenkins-link" class="button button-secondary" hidden>Jenkins build</a>
-          <a id="allure-link" class="button button-secondary" hidden>Allure report</a>
-          <a id="api-report-link" class="button button-secondary" hidden>API Playwright report</a>
-          <a id="ui-report-link" class="button button-secondary" hidden>UI Playwright report</a>
+          <a id="actions-link" class="button button-secondary" hidden>GitHub Actions run</a>
+          <a id="artifacts-link" class="button button-secondary" hidden>Download reports</a>
         </nav>
       </section>
 
@@ -111,7 +109,7 @@
             <p class="eyebrow">PIPELINE AS CODE</p>
             <h2 id="pipeline-title">Pipeline stages</h2>
           </div>
-          <p class="muted">Durations and outcomes are recorded by Jenkins.</p>
+          <p class="muted">Durations and outcomes are recorded by the workflow.</p>
         </div>
         <ol id="stage-list" class="stage-list" aria-live="polite"></ol>
       </section>
@@ -153,7 +151,7 @@
           </div>
           <p id="history-caption" class="muted">Historical data availability is determined from archived prior build summaries.</p>
         </div>
-        <div id="history-empty" class="empty-state" hidden>No archived dashboard history is available yet. Trends will appear after a prior Jenkins build summary has been archived.</div>
+        <div id="history-empty" class="empty-state" hidden>No archived dashboard history is available yet. Trends will appear after a prior Actions run summary has been archived.</div>
         <div id="trend-grid" class="trend-grid">
           <article class="trend-card"><h3>Build success rate</h3><div id="trend-success"></div></article>
           <article class="trend-card"><h3>Test pass rate</h3><div id="trend-pass"></div></article>
@@ -163,7 +161,7 @@
       </section>
 
       <footer class="footer">
-        <span>Generated from this Jenkins run’s JUnit, stage, and security-audit artifacts.</span>
+        <span>Generated from this Actions run’s JUnit, stage, and security-audit artifacts.</span>
         <span id="generated-at">—</span>
       </footer>
     </main>

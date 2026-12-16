@@ -11,11 +11,12 @@ const stageDefinitions = [
   ["checkout", "Source checkout"],
   ["dependencies", "Dependency installation"],
   ["typescript", "TypeScript validation"],
+  ["dashboard-tests", "Dashboard unit and browser tests"],
   ["security-audit", "Security audit"],
   ["docker-build", "Docker image construction"],
-  ["resolve-target", "Run target resolution"],
   ["api-tests", "API test execution"],
   ["ui-tests", "UI test execution"],
+  ["allure-generation", "Allure report generation"],
   ["dashboard-generation", "Dashboard generation"],
   ["report-publication", "Report publication"]
 ];
@@ -161,15 +162,6 @@ function normalizeStatus(status) {
 function cleanBranch(branch) {
   if (!branch) return null;
   return String(branch).replace(/^origin\//, "");
-}
-
-function buildUrl(base, suffix) {
-  if (!base) return null;
-  let normalized = String(base);
-  let pathSuffix = String(suffix);
-  while (normalized.endsWith("/")) normalized = normalized.slice(0, -1);
-  while (pathSuffix.startsWith("/")) pathSuffix = pathSuffix.slice(1);
-  return `${normalized}/${pathSuffix}`;
 }
 
 async function readStageRecords(stageDirectory, warnings) {
@@ -485,17 +477,10 @@ function evaluateQuality({ validationErrors, tests, strict, typecheckStatus, sec
   return { status, issues };
 }
 
-function reportLinksFor(groups, build) {
+function reportLinksFor(build) {
   return {
-    jenkinsBuild: build.url,
-    jenkinsTests: buildUrl(build.url, "testReport/"),
-    allure: buildUrl(build.url, "allure/"),
-    apiPlaywright: groups.api.expected && build.number !== null
-      ? buildUrl(build.url, `artifact/playwright-report/api-${build.number}/index.html`)
-      : null,
-    uiPlaywright: groups.ui.expected && build.number !== null
-      ? buildUrl(build.url, `artifact/playwright-report/ui-${build.number}/index.html`)
-      : null
+    githubRun: build.url,
+    reportArtifacts: build.url
   };
 }
 
@@ -576,7 +561,7 @@ export async function buildDashboardData({
       builds: priorHistory,
       trends: buildTrends(priorHistory, currentPoint)
     },
-    links: reportLinksFor(groups, build),
+    links: reportLinksFor(build),
     warnings
   };
 }

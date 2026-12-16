@@ -44,7 +44,7 @@ function environment(directory, overrides = {}) {
     workspace: directory,
     env: {
       BUILD_NUMBER: "42",
-      BUILD_URL: "https://jenkins.example/job/sam/42/",
+      BUILD_URL: "https://github.com/MarwanSultan/samgov-devsecops-qa/actions/runs/42",
       DASHBOARD_BUILD_STATUS: "SUCCESS",
       DASHBOARD_BUILD_TIMESTAMP: "2026-12-16T21:00:00.000Z",
       DASHBOARD_BUILD_DURATION_MS: "12000",
@@ -104,7 +104,12 @@ test("aggregates API and UI JUnit into separate groups and an overall summary", 
   assert.equal(data.groups.ui.metrics.passed, 1);
   assert.equal(data.build.status, "FAILURE");
   assert.equal(data.security.npmAudit.vulnerabilities.total, 0);
-  assert.equal(data.links.apiPlaywright, "https://jenkins.example/job/sam/42/artifact/playwright-report/api-42/index.html");
+  assert.equal(data.links.githubRun, "https://github.com/MarwanSultan/samgov-devsecops-qa/actions/runs/42");
+  assert.equal(data.links.reportArtifacts, data.links.githubRun);
+  assert.equal(
+    data.stages.find((stage) => stage.id === "report-publication")?.status,
+    "NOT_RECORDED"
+  );
 });
 
 test("missing and malformed expected JUnit reports fail validation, not silently pass", async (t) => {

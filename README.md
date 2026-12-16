@@ -66,7 +66,7 @@ The default Alpha and production hosts are `api-alpha.sam.gov` / `api.sam.gov` a
 
 Mock mode uses the `x-api-key` header, which is covered by the missing/blank/invalid-key tests. Live Alpha/production defaults to SAM.gov's documented `api_key` query parameter. Override `SAM_API_KEY_MODE=header` only when your approved endpoint supports header authentication. Query-mode credentials are never written by this framework to logs or reports, but URL-based credentials may be visible to infrastructure outside the test process.
 
-Live tests can use real rate-limited data and are intentionally excluded from PR defaults. Weekly Jenkins timer builds resolve to Alpha regression and require the `sam-gov-api-key` credential. Manual and PR builds keep the mock default. Production runs should be manually approved and narrowly scoped.
+Live tests can use real rate-limited data and are intentionally excluded from GitHub Actions. CI and the weekly scheduled run use the local mock and require no SAM.gov credentials. Run approved Alpha or production tests manually with the Docker Compose profiles and a secret supplied through the environment.
 
 ## Reports and triage
 
@@ -76,27 +76,27 @@ Live tests can use real rate-limited data and are intentionally excluded from PR
 - Playwright traces, screenshots, and videos on failure: `test-results/<suffix>/`
 - Consolidated QA dashboard: `reports/dashboard/index.html` with machine-readable metrics in `reports/dashboard/dashboard.json`
 
-Run `npm run allure:generate` then `npm run allure:open` to view the default `local` Allure results. CI archives test results and publishes JUnit/Allure/Playwright reports. API response attachments contain only status, content type, and correlation ID; response bodies and credentials are not logged.
+Run `npm run allure:generate` then `npm run allure:open` to view the default `local` Allure results. GitHub Actions uploads JUnit, Allure, Playwright, traces, screenshots, and the dashboard as the `samgov-qa-reports` artifact. API response attachments contain only status, content type, and correlation ID; response bodies and credentials are not logged.
 
-## Jenkins
+## GitHub Actions
 
-Install Docker/Compose and the Jenkins JUnit, Allure, HTML Publisher, and Copy Artifact plugins. Configure Jenkins **Secret text** credentials with IDs `sam-gov-api-key` and `github-status-token`. The GitHub token needs commit-status write permission for `MarwanSultan/samgov-devsecops-qa`; it is used only to set the checked-out commit's pending and final status, and is never written to logs or artifacts. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
+The [QA workflow](./.github/workflows/qa.yml) runs on pushes, pull requests, manual dispatch, and a weekly schedule. GitHub Actions creates a check on the commit automatically; the job is named **Containerized API and UI QA**. Every test suite, type check, dependency audit, dashboard test, and Allure generation command runs in the project Docker image. Pull requests and scheduled runs use the deterministic mock, so they need no SAM.gov API key and do not consume live quota.
 
-The pipeline installs/typechecks/audits dependencies in a Node container, builds the browser test image, runs independent API/UI stages, and publishes artifacts in `post` actions. Live execution injects the API key only through `withCredentials`; avoid enabling shell tracing or printing environment variables.
+The Actions run summary shows build/quality status and overall/API/UI test counts. Download **samgov-qa-dashboard** from the run’s Artifacts section to open the final dashboard (`reports/dashboard/index.html`); **samgov-qa-reports** contains JUnit XML, Allure, Playwright HTML, traces, and screenshots. The dashboard JSON is also uploaded as **samgov-dashboard-history**; later runs retrieve up to ten prior summaries for trend charts. Artifacts are retained for 30 days (dashboard history for 90 days).
 
-The weekly cron trigger selects Alpha regression; automatic SCM builds force mock regression. `TEST_TAGS` accepts a Playwright grep expression such as `@negative`.
+The workflow uses least-privilege read permissions and pins its Actions to commit SHAs. To require the result before merging, configure branch protection or a ruleset and select **Containerized API and UI QA** as a required status check. Scheduled runs are mock-only; approved live Alpha/production execution remains a deliberate manual operation.
 
-GitHub commit status uses the `jenkins/samgov-devsecops-qa` context and links back to the Jenkins build. It is set to pending after checkout, then success, failure, or error after the build completes. If it is absent, confirm Jenkins has the `github-status-token` credential, that its token can write commit statuses, and that the Jenkins job is building the commit associated with the GitHub branch or pull request. Status publishing failures are reported in the Jenkins console without hiding the test result.
+### Dependency updates
+
+Dependabot is a GitHub service (not a GitHub Actions workflow). The [Dependabot configuration](./.github/dependabot.yml) opens weekly update PRs for npm packages and GitHub Actions; those PRs run through the same containerized QA workflow.
 
 ### QA dashboard
 
-Open the **QA Automation Dashboard** link on a Jenkins build to view its published dashboard; the archived source is `reports/dashboard/index.html`. Jenkins generates it after tests and refreshes it with publication-stage results. Its JSON companion aggregates API/UI JUnit files, Jenkins build metadata, recorded stage statuses and durations, and the actual `npm audit --json` output. Dashboard generation is strict in Jenkins: missing, malformed, or empty expected JUnit reports and missing/invalid audit data fail the reporting gate while still preserving diagnostic output where possible.
+The dashboard aggregates API/UI JUnit files, GitHub Actions run metadata, recorded stage statuses/durations, and `npm audit --json`. Missing, malformed, or empty expected test reports and missing/invalid audit data fail the quality gate while retaining diagnostic output when possible. The overall and API/UI percentages use executed tests (`passed + failed`) as the denominator; skipped cases remain separately visible. Build status and quality status are distinct. SAST and DAST display `NOT_CONFIGURED` unless integrated.
 
-The overall and API/UI percentages use executed tests (`passed + failed`) as the denominator; skipped cases remain separately visible. Build status and quality status are distinct. Security indicators reflect recorded scan output; SAST and DAST display `NOT_CONFIGURED` unless integrated. Stage cards show `NOT_RECORDED` when Jenkins has no stage record instead of implying success.
+Trend charts use up to the latest ten available Actions runs, including the current run. When prior workflow artifacts are unavailable, the dashboard reports that instead of inventing trend data.
 
-Trend charts use up to the latest ten available build numbers, including the current build. Jenkins copies prior archived dashboard JSON with Copy Artifact; when history is unavailable, the dashboard clearly reports that rather than inventing trend data. Build success rate excludes statuses other than SUCCESS, FAILURE, or UNSTABLE.
-
-For local checks, run `npm run test:dashboard` (aggregation, failure cases, and browser rendering), then `npm run dashboard:generate` to create the dashboard from available JUnit files. Troubleshoot missing or invalid values by checking `reports/dashboard/dashboard.json` (`validation.errors` and `warnings`), confirming the expected `reports/<suite>-<build>-junit.xml` paths, and reviewing the Jenkins console log for report-generation/publication errors. The generator exits nonzero when strict validation fails.
+For local checks, run `docker compose --profile mock-ci run --build --rm mock-ci-tests npm run typecheck`, `docker compose --profile mock-ci run --rm mock-ci-tests npm run test:dashboard`, and `docker compose --profile mock-ci run --rm mock-ci-tests`. To troubleshoot missing or invalid values, inspect `reports/dashboard/dashboard.json` (`validation.errors` and `warnings`), confirm the expected `reports/<suite>-<run-number>-junit.xml` files, and review the Actions run log. The generator exits nonzero when strict validation fails.
 
 ## Scope and contract notes
 

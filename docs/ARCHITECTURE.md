@@ -20,7 +20,7 @@
 ## Authentication and secrets
 
 - `.env` is ignored; `.env.example` contains only non-secret defaults.
-- Jenkins stores the API key as Secret text (`sam-gov-api-key`) and injects it via `withCredentials`.
+- GitHub Actions uses no SAM.gov credential for pull-request, push, or scheduled runs; they target the local mock service.
 - The logger never serializes request headers, query strings, API response bodies, or request payloads. Sensitive-key, configured-secret, email, and phone redaction is applied to structured log fields.
 - Correlation IDs and response status/content type may be attached to Allure; API key values and raw API response content are not attached.
 - Mock mode defaults to `x-api-key`. Live Alpha/production defaults to SAM.gov's documented `api_key` query parameter; header mode is configurable where supported. Query-mode credentials are redacted from errors/logs but may be captured by external URL/access logs.
@@ -28,22 +28,21 @@
 ## Supply-chain and security hooks
 
 - Exact package versions plus `package-lock.json`; use `npm ci`.
-- `npm run security:audit` runs `npm audit --audit-level=high`; Jenkins executes it before tests.
+- `npm run security:audit` runs `npm audit --audit-level=high` inside the test container before API/UI execution.
+- Dependabot is configured as a GitHub service in `.github/dependabot.yml` for weekly npm and GitHub Actions updates; update PRs run the same CI checks.
 - Keep SAST/dependency scanning in the CI control plane (e.g. CodeQL or Snyk) and run DAST only against an approved non-production target. The test framework does not probe production for security vulnerabilities.
 - Container builds install Chromium's required OS libraries and Java 17 for Allure CLI. Use trusted, patched base images and rebuild regularly.
 
 The current upstream references are the [Contract Opportunities Public API](https://open.gsa.gov/api/get-opportunities-public-api/) and [Entity Management API](https://open.gsa.gov/api/entity-api/). `SAM_API_CONTRACT_VERSION` labels this framework's schema set; it is not a claim about a SAM.gov API version.
 
-## Jenkins and reporting
+## GitHub Actions and reporting
 
-Declarative `Jenkinsfile` has `TARGET_ENV`, `TEST_SUITE`, and `TEST_TAGS` parameters, polls SCM every five minutes, and runs a weekly cron trigger that resolves to Alpha regression. Automatic SCM builds are forced to mock regression; manual builds use the selected parameters. Configure a source-control webhook in Jenkins for lower-latency push-triggered builds. API and UI suites can run in parallel with unique report suffixes. Live API tests bind the secret only in the relevant `sh` block. `post` publishes JUnit, Allure and Playwright HTML reports and archives traces, screenshots, and videos from failed tests.
+`.github/workflows/qa.yml` runs for pushes, pull requests, manual dispatches, and a weekly schedule. GitHub Actions creates the commit check automatically. The job builds the browser test image and executes dependency installation, TypeScript validation, dashboard tests, npm audit, API/UI tests, and Allure report generation in Docker containers. The scheduled job is mock-only; live SAM.gov calls remain a deliberate manual operation.
 
-The dashboard generator at `scripts/dashboard/generate.mjs` consumes the per-suite JUnit files, Jenkins-provided build metadata, recorded stage JSON, and `npm-audit.json`. It writes a static dashboard (`reports/dashboard/index.html`), its local CSS/JS assets, and `dashboard.json` with aggregated test metrics, validation errors, security indicators, and history. Stage records capture the actual result and elapsed time for checkout, dependency installation, typecheck, audit, Docker build, target resolution, API/UI tests, dashboard generation, and publication. Skipped suites are explicitly marked `SKIPPED`/`NOT_RUN`; an unrecorded stage is never presented as successful.
+The workflow uses pinned first-party Actions, read-only repository/action permissions, concurrency cancellation, and no SAM.gov secret on the normal CI path. It writes a Markdown test summary to the Actions run, publishes the dashboard/JUnit/Allure/Playwright outputs as artifacts, and downloads up to ten prior dashboard JSON artifacts for trends. `GITHUB_TOKEN` is limited to reading workflow history; the workflow's status check is provided by GitHub itself.
 
-Jenkins runs the generator in strict mode with the expected suite list. Missing, malformed, or zero-execution expected JUnit reports and absent/invalid audit JSON produce validation errors and fail the build quality gate; the dashboard is still generated where possible to aid triage. The `post` block publishes the dashboard using HTML Publisher and archives all report data even when tests fail. Required Jenkins plugins are JUnit, Allure, HTML Publisher, and Copy Artifact; Copy Artifact retrieves up to ten prior archived dashboard JSON files for trend charts. No history is a supported state and is displayed explicitly. SAST/DAST are reported as `NOT_CONFIGURED`, not inferred from other checks.
+The dashboard generator at `scripts/dashboard/generate.mjs` consumes per-suite JUnit files, GitHub Actions build metadata, recorded stage JSON, `npm-audit.json`, and prior archived run summaries. It writes `reports/dashboard/index.html` and `dashboard.json` with test metrics, validation errors, security indicators, stage durations, and trends. Missing, malformed, or zero-execution expected JUnit reports and absent/invalid audit JSON fail strict validation while preserving diagnostic output where possible. Stages without a record are shown as `NOT_RECORDED`, never success. SAST/DAST are `NOT_CONFIGURED` unless integrated.
 
-Test pass/failure percentages use `passed + failed` as the denominator, excluding skipped tests. Historical success rate uses available SUCCESS/FAILURE/UNSTABLE builds; test pass rate, failures, and duration use the archived dashboard values. Trend charts include at most the latest ten build numbers, including the current build.
+GitHub artifacts include the static dashboard, JUnit XML, Allure results/report, Playwright HTML, traces, screenshots, and videos. Test pass/failure rates use `passed + failed` as the denominator; skipped cases remain separate. Historical success rate uses recorded successful, failed, and unstable runs; pass rate, failures, and duration use archived dashboard values. If prior artifacts are missing or expired, history is clearly unavailable.
 
-Husky's tracked pre-commit hook runs TypeScript typechecking and the hermetic mock suite before commits. It requires the project dependencies and Playwright Chromium browser to be installed.
-
-Weekly timer builds explicitly resolve to Alpha; the parameter default remains `mock` for manual/PR builds. Avoid exposing API keys in command text, console output, artifacts, traces, or build metadata.
+Husky's pre-commit hook runs TypeScript typechecking and the hermetic mock suite before commits. It requires the project dependencies and Playwright Chromium browser to be installed.
