@@ -74,16 +74,27 @@ Live tests can use real rate-limited data and are intentionally excluded from PR
 - Playwright HTML: `playwright-report/<suffix>/index.html`
 - Allure results: `allure-results/<suffix>/`
 - Playwright traces, screenshots, and videos on failure: `test-results/<suffix>/`
+- Consolidated QA dashboard: `reports/dashboard/index.html` with machine-readable metrics in `reports/dashboard/dashboard.json`
 
 Run `npm run allure:generate` then `npm run allure:open` to view the default `local` Allure results. CI archives test results and publishes JUnit/Allure/Playwright reports. API response attachments contain only status, content type, and correlation ID; response bodies and credentials are not logged.
 
 ## Jenkins
 
-Install Docker/Compose and the Jenkins JUnit, Allure, and HTML Publisher plugins. Configure a Jenkins **Secret text** credential with ID `sam-gov-api-key`. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
+Install Docker/Compose and the Jenkins JUnit, Allure, HTML Publisher, and Copy Artifact plugins. Configure a Jenkins **Secret text** credential with ID `sam-gov-api-key`. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
 
 The pipeline installs/typechecks/audits dependencies in a Node container, builds the browser test image, runs independent API/UI stages, and publishes artifacts in `post` actions. Live execution injects the API key only through `withCredentials`; avoid enabling shell tracing or printing environment variables.
 
 The weekly cron trigger selects Alpha regression; automatic SCM builds force mock regression. `TEST_TAGS` accepts a Playwright grep expression such as `@negative`.
+
+### QA dashboard
+
+Open the **QA Automation Dashboard** link on a Jenkins build to view its published dashboard; the archived source is `reports/dashboard/index.html`. Jenkins generates it after tests and refreshes it with publication-stage results. Its JSON companion aggregates API/UI JUnit files, Jenkins build metadata, recorded stage statuses and durations, and the actual `npm audit --json` output. Dashboard generation is strict in Jenkins: missing, malformed, or empty expected JUnit reports and missing/invalid audit data fail the reporting gate while still preserving diagnostic output where possible.
+
+The overall and API/UI percentages use executed tests (`passed + failed`) as the denominator; skipped cases remain separately visible. Build status and quality status are distinct. Security indicators reflect recorded scan output; SAST and DAST display `NOT_CONFIGURED` unless integrated. Stage cards show `NOT_RECORDED` when Jenkins has no stage record instead of implying success.
+
+Trend charts use up to the latest ten available build numbers, including the current build. Jenkins copies prior archived dashboard JSON with Copy Artifact; when history is unavailable, the dashboard clearly reports that rather than inventing trend data. Build success rate excludes statuses other than SUCCESS, FAILURE, or UNSTABLE.
+
+For local checks, run `npm run test:dashboard` (aggregation, failure cases, and browser rendering), then `npm run dashboard:generate` to create the dashboard from available JUnit files. Troubleshoot missing or invalid values by checking `reports/dashboard/dashboard.json` (`validation.errors` and `warnings`), confirming the expected `reports/<suite>-<build>-junit.xml` paths, and reviewing the Jenkins console log for report-generation/publication errors. The generator exits nonzero when strict validation fails.
 
 ## Scope and contract notes
 

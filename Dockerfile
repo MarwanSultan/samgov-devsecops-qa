@@ -18,5 +18,6 @@ COPY --from=dependencies /app/node_modules ./node_modules
 COPY package.json package-lock.json ./
 COPY . .
 RUN npx playwright install --with-deps chromium \
-    && npm run typecheck
+    && npm run typecheck \
+    && npm run test:dashboard
 CMD ["npm", "run", "test:mock-ci"]
