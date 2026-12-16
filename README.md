@@ -23,6 +23,10 @@ The mock-CI command forcibly selects the local stub and mock base URLs, even if 
 
 The suite contains exactly five test cases in each category (positive, negative, boundary, parameterized, and UI), for 25 tests total.
 
+## Pre-commit checks
+
+Husky installs the repository's pre-commit hook during `npm ci`. After installing Chromium, each commit runs `npm run typecheck` and the complete offline mock suite. These checks do not require SAM.gov credentials or consume live API quota.
+
 Useful focused commands:
 
 ```sh
@@ -75,9 +79,11 @@ Run `npm run allure:generate` then `npm run allure:open` to view the default `lo
 
 ## Jenkins
 
-Install Docker/Compose and the Jenkins JUnit, Allure, and HTML Publisher plugins. Configure a Jenkins **Secret text** credential with ID `sam-gov-api-key`. The pipeline installs/typechecks/audits dependencies in a Node container, builds the browser test image, runs independent API/UI stages, and publishes artifacts in `post` actions. Live execution injects the API key only through `withCredentials`; avoid enabling shell tracing or printing environment variables.
+Install Docker/Compose and the Jenkins JUnit, Allure, and HTML Publisher plugins. Configure a Jenkins **Secret text** credential with ID `sam-gov-api-key`. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
 
-The weekly cron trigger selects Alpha regression; ordinary manual/PR builds use the `mock` parameter default. `TEST_TAGS` accepts a Playwright grep expression such as `@negative`.
+The pipeline installs/typechecks/audits dependencies in a Node container, builds the browser test image, runs independent API/UI stages, and publishes artifacts in `post` actions. Live execution injects the API key only through `withCredentials`; avoid enabling shell tracing or printing environment variables.
+
+The weekly cron trigger selects Alpha regression; automatic SCM builds force mock regression. `TEST_TAGS` accepts a Playwright grep expression such as `@negative`.
 
 ## Scope and contract notes
 

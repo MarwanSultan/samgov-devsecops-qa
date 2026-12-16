@@ -3,6 +3,7 @@ pipeline {
 
   triggers {
     cron('H 3 * * 1')
+    pollSCM('H/5 * * * *')
   }
 
   options {
@@ -41,8 +42,9 @@ pipeline {
       steps {
         script {
           def timerCause = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
-          env.RESOLVED_TARGET_ENV = timerCause ? 'alpha' : params.TARGET_ENV
-          env.RESOLVED_TEST_SUITE = timerCause ? 'regression' : params.TEST_SUITE
+          def userCause = currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause')
+          env.RESOLVED_TARGET_ENV = timerCause ? 'alpha' : (userCause ? params.TARGET_ENV : 'mock')
+          env.RESOLVED_TEST_SUITE = timerCause ? 'regression' : (userCause ? params.TEST_SUITE : 'regression')
           echo "Running ${env.RESOLVED_TEST_SUITE} against ${env.RESOLVED_TARGET_ENV}."
         }
       }

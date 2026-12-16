@@ -4,6 +4,8 @@
   "private": true,
   "description": "Hermetic-first SAM.gov API and portal test automation.",
   "scripts": {
+    "prepare": "husky",
+    "precommit": "npm run typecheck && CI=true npm run test:mock-ci",
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:smoke": "playwright test --grep @smoke",
@@ -27,6 +29,7 @@
   "devDependencies": {
     "@types/node": "24.10.1",
     "allure-commandline": "2.46.2",
+    "husky": "9.1.7",
     "typescript": "5.9.3"
   }
 }

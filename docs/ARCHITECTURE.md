@@ -36,6 +36,8 @@ The current upstream references are the [Contract Opportunities Public API](http
 
 ## Jenkins and reporting
 
-Declarative `Jenkinsfile` has `TARGET_ENV`, `TEST_SUITE`, and `TEST_TAGS` parameters and a weekly cron trigger that resolves to Alpha regression. Manual and PR builds default to mock. API and UI suites can run in parallel with unique report suffixes. Live API tests bind the secret only in the relevant `sh` block. `post` publishes JUnit, Allure and Playwright HTML reports and archives traces, screenshots, and videos from failed tests.
+Declarative `Jenkinsfile` has `TARGET_ENV`, `TEST_SUITE`, and `TEST_TAGS` parameters, polls SCM every five minutes, and runs a weekly cron trigger that resolves to Alpha regression. Automatic SCM builds are forced to mock regression; manual builds use the selected parameters. Configure a source-control webhook in Jenkins for lower-latency push-triggered builds. API and UI suites can run in parallel with unique report suffixes. Live API tests bind the secret only in the relevant `sh` block. `post` publishes JUnit, Allure and Playwright HTML reports and archives traces, screenshots, and videos from failed tests.
+
+Husky's tracked pre-commit hook runs TypeScript typechecking and the hermetic mock suite before commits. It requires the project dependencies and Playwright Chromium browser to be installed.
 
 Weekly timer builds explicitly resolve to Alpha; the parameter default remains `mock` for manual/PR builds. Avoid exposing API keys in command text, console output, artifacts, traces, or build metadata.
