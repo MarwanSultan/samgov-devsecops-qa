@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>SAM.gov QA Automation Dashboard</title>
+    <link rel="stylesheet" href="./dashboard.css">
+    <script src="./dashboard.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="SAM.gov QA dashboard home">
+        <span class="brand-mark" aria-hidden="true">Q</span>
+        <span>SAM.gov <strong>QA Automation</strong></span>
+      </a>
+      <div id="build-status" class="status-badge status-unknown">Loading build status</div>
+    </header>
+
+    <main class="page-shell">
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">ENGINEERING QUALITY</p>
+          <h1 id="page-title">Pipeline dashboard</h1>
+          <p id="build-subtitle" class="muted">Loading Jenkins build data…</p>
+        </div>
+        <nav class="report-links" aria-label="Detailed reports">
+          <a id="jenkins-link" class="button button-secondary" hidden>Jenkins build</a>
+          <a id="allure-link" class="button button-secondary" hidden>Allure report</a>
+          <a id="api-report-link" class="button button-secondary" hidden>API Playwright report</a>
+          <a id="ui-report-link" class="button button-secondary" hidden>UI Playwright report</a>
+        </nav>
+      </section>
+
+      <div id="dashboard-error" class="alert alert-error" role="alert" hidden></div>
+      <div id="dashboard-warnings" class="alert alert-warning" role="status" hidden></div>
+
+      <section class="section-block" aria-labelledby="build-overview-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">RUN CONTEXT</p>
+            <h2 id="build-overview-title">Build overview</h2>
+          </div>
+          <span id="quality-status" class="status-badge status-unknown">Quality status unavailable</span>
+        </div>
+        <div class="context-grid">
+          <article class="context-card"><span>Build number</span><strong id="build-number">—</strong></article>
+          <article class="context-card"><span>Duration</span><strong id="build-duration">—</strong></article>
+          <article class="context-card"><span>Started</span><strong id="build-timestamp">—</strong></article>
+          <article class="context-card"><span>Branch</span><strong id="build-branch">—</strong></article>
+          <article class="context-card"><span>Commit</span><strong id="build-commit">—</strong></article>
+          <article class="context-card"><span>Triggered by</span><strong id="build-trigger">—</strong></article>
+          <article class="context-card"><span>Target environment</span><strong id="target-environment">—</strong></article>
+          <article class="context-card"><span>Selected suite</span><strong id="test-suite">—</strong></article>
+        </div>
+        <p id="test-status-note" class="status-note"></p>
+      </section>
+
+      <section class="section-block" aria-labelledby="test-summary-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EXECUTION RESULTS</p>
+            <h2 id="test-summary-title">Test summary</h2>
+          </div>
+          <p class="muted">Pass and failure rates exclude skipped tests.</p>
+        </div>
+        <div class="kpi-grid">
+          <article class="kpi-card"><span>Total tests</span><strong id="total-tests">—</strong><small>Passed + failed + skipped</small></article>
+          <article class="kpi-card kpi-success"><span>Passed</span><strong id="passed-tests">—</strong><small id="pass-rate">— pass rate</small></article>
+          <article class="kpi-card kpi-danger"><span>Failed</span><strong id="failed-tests">—</strong><small id="failure-rate">— failure rate</small></article>
+          <article class="kpi-card kpi-neutral"><span>Skipped</span><strong id="skipped-tests">—</strong><small>Not included in pass rate</small></article>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="suite-breakdown-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">AUTOMATION COVERAGE</p>
+            <h2 id="suite-breakdown-title">API and UI breakdown</h2>
+          </div>
+        </div>
+        <div class="suite-grid">
+          <article class="suite-card">
+            <div class="suite-heading"><h3>API automation</h3><span id="api-status" class="status-badge status-unknown">—</span></div>
+            <p id="api-report-path" class="muted">JUnit report unavailable</p>
+            <div class="suite-metrics">
+              <span><strong id="api-total">—</strong>Total</span>
+              <span><strong id="api-passed">—</strong>Passed</span>
+              <span><strong id="api-failed">—</strong>Failed</span>
+              <span><strong id="api-skipped">—</strong>Skipped</span>
+              <span><strong id="api-duration">—</strong>Test time</span>
+            </div>
+          </article>
+          <article class="suite-card">
+            <div class="suite-heading"><h3>UI automation</h3><span id="ui-status" class="status-badge status-unknown">—</span></div>
+            <p id="ui-report-path" class="muted">JUnit report unavailable</p>
+            <div class="suite-metrics">
+              <span><strong id="ui-total">—</strong>Total</span>
+              <span><strong id="ui-passed">—</strong>Passed</span>
+              <span><strong id="ui-failed">—</strong>Failed</span>
+              <span><strong id="ui-skipped">—</strong>Skipped</span>
+              <span><strong id="ui-duration">—</strong>Test time</span>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="pipeline-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PIPELINE AS CODE</p>
+            <h2 id="pipeline-title">Pipeline stages</h2>
+          </div>
+          <p class="muted">Durations and outcomes are recorded by Jenkins.</p>
+        </div>
+        <ol id="stage-list" class="stage-list" aria-live="polite"></ol>
+      </section>
+
+      <section class="section-block" aria-labelledby="quality-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SHIFT-LEFT CONTROLS</p>
+            <h2 id="quality-title">Security and quality</h2>
+          </div>
+        </div>
+        <div class="quality-grid">
+          <article class="quality-card">
+            <h3>TypeScript validation</h3>
+            <span id="typecheck-status" class="status-badge status-unknown">—</span>
+          </article>
+          <article class="quality-card">
+            <h3>npm audit <small>(high threshold)</small></h3>
+            <span id="audit-status" class="status-badge status-unknown">—</span>
+            <p id="audit-counts" class="muted">Audit results unavailable</p>
+            <p id="audit-error" class="inline-error" hidden></p>
+          </article>
+          <article class="quality-card">
+            <h3>SAST</h3>
+            <span id="sast-status" class="status-badge status-unknown">Not configured</span>
+          </article>
+          <article class="quality-card">
+            <h3>DAST</h3>
+            <span id="dast-status" class="status-badge status-unknown">Not configured</span>
+          </article>
+        </div>
+      </section>
+
+      <section class="section-block" aria-labelledby="trends-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BUILD HISTORY</p>
+            <h2 id="trends-title">Historical trends</h2>
+          </div>
+          <p id="history-caption" class="muted">Historical data availability is determined from archived prior build summaries.</p>
+        </div>
+        <div id="history-empty" class="empty-state" hidden>No archived dashboard history is available yet. Trends will appear after a prior Jenkins build summary has been archived.</div>
+        <div id="trend-grid" class="trend-grid">
+          <article class="trend-card"><h3>Build success rate</h3><div id="trend-success"></div></article>
+          <article class="trend-card"><h3>Test pass rate</h3><div id="trend-pass"></div></article>
+          <article class="trend-card"><h3>Test failures</h3><div id="trend-failures"></div></article>
+          <article class="trend-card"><h3>Build duration</h3><div id="trend-duration"></div></article>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Generated from this Jenkins run’s JUnit, stage, and security-audit artifacts.</span>
+        <span id="generated-at">—</span>
+      </footer>
+    </main>
+  </body>
+</html>

@@ -19,16 +19,20 @@
     "mock:server": "node mock/server.mjs",
     "allure:generate": "allure generate \"allure-results/${REPORT_SUFFIX:-local}\" --clean -o \"allure-report/${REPORT_SUFFIX:-local}\"",
     "allure:open": "allure open \"allure-report/${REPORT_SUFFIX:-local}\"",
-    "security:audit": "npm audit --audit-level=high"
+    "security:audit": "npm audit --audit-level=high",
+    "dashboard:generate": "node scripts/dashboard/generate.mjs",
+    "test:dashboard": "node --test scripts/dashboard/*.test.mjs"
   },
   "dependencies": {
     "@playwright/test": "1.66.0",
     "allure-playwright": "3.16.0",
+    "fast-xml-validator": "1.4.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "24.10.1",
     "allure-commandline": "2.46.2",
+    "fast-xml-parser": "5.12.1",
     "husky": "9.1.7",
     "typescript": "5.9.3"
   }
