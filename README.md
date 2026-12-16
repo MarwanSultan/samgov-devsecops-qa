@@ -80,11 +80,13 @@ Run `npm run allure:generate` then `npm run allure:open` to view the default `lo
 
 ## Jenkins
 
-Install Docker/Compose and the Jenkins JUnit, Allure, HTML Publisher, and Copy Artifact plugins. Configure a Jenkins **Secret text** credential with ID `sam-gov-api-key`. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
+Install Docker/Compose and the Jenkins JUnit, Allure, HTML Publisher, and Copy Artifact plugins. Configure Jenkins **Secret text** credentials with IDs `sam-gov-api-key` and `github-status-token`. The GitHub token needs commit-status write permission for `MarwanSultan/samgov-devsecops-qa`; it is used only to set the checked-out commit's pending and final status, and is never written to logs or artifacts. The pipeline polls SCM every five minutes and also runs a weekly scheduled build. Automatic SCM builds are forced to mock regression; the weekly timer selects Alpha regression; manual builds use the selected parameters. For faster push-triggered builds, configure an SCM webhook in Jenkins and your Git provider.
 
 The pipeline installs/typechecks/audits dependencies in a Node container, builds the browser test image, runs independent API/UI stages, and publishes artifacts in `post` actions. Live execution injects the API key only through `withCredentials`; avoid enabling shell tracing or printing environment variables.
 
 The weekly cron trigger selects Alpha regression; automatic SCM builds force mock regression. `TEST_TAGS` accepts a Playwright grep expression such as `@negative`.
+
+GitHub commit status uses the `jenkins/samgov-devsecops-qa` context and links back to the Jenkins build. It is set to pending after checkout, then success, failure, or error after the build completes. If it is absent, confirm Jenkins has the `github-status-token` credential, that its token can write commit statuses, and that the Jenkins job is building the commit associated with the GitHub branch or pull request. Status publishing failures are reported in the Jenkins console without hiding the test result.
 
 ### QA dashboard
 

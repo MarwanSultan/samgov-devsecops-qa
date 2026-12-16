@@ -22,6 +22,25 @@ def stageErrorStatus(error) {
   error.getClass().getSimpleName().contains('FlowInterrupted') ? 'ABORTED' : 'FAILURE'
 }
 
+def publishGithubCommitStatus(String state, String description) {
+  try {
+    withCredentials([string(credentialsId: 'github-status-token', variable: 'GITHUB_TOKEN')]) {
+      withEnv([
+        'GITHUB_REPOSITORY=MarwanSultan/samgov-devsecops-qa',
+        "GITHUB_SHA=${env.GIT_COMMIT ?: ''}",
+        "GITHUB_STATUS_STATE=${state}",
+        'GITHUB_STATUS_CONTEXT=jenkins/samgov-devsecops-qa',
+        "GITHUB_STATUS_TARGET_URL=${env.BUILD_URL ?: ''}",
+        "GITHUB_STATUS_DESCRIPTION=${description}"
+      ]) {
+        sh 'set +x; node scripts/dashboard/publish-github-status.mjs'
+      }
+    }
+  } catch (Exception error) {
+    echo "GitHub commit status '${state}' was not published. Verify the github-status-token credential, its commit-status permission, and GitHub connectivity."
+  }
+}
+
 pipeline {
   agent any
 
@@ -57,6 +76,14 @@ pipeline {
           } finally {
             recordStage('checkout', 'Source checkout', status, startedAt)
           }
+        }
+      }
+    }
+
+    stage('GitHub Pending Status') {
+      steps {
+        script {
+          publishGithubCommitStatus('pending', 'Jenkins QA pipeline is running')
         }
       }
     }
@@ -481,6 +508,14 @@ pipeline {
     }
     cleanup {
       sh 'docker compose --profile api --profile ui --profile smoke --profile regression --profile mock-ci down --remove-orphans || true'
+      script {
+        String result = currentBuild.currentResult ?: 'FAILURE'
+        String state = result == 'SUCCESS' ? 'success' : result == 'ABORTED' ? 'error' : 'failure'
+        String description = result == 'SUCCESS'
+          ? 'Tests and quality gates passed'
+          : "Jenkins QA pipeline ${result.toLowerCase()}"
+        publishGithubCommitStatus(state, description)
+      }
     }
   }
 }
