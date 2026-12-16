@@ -1,0 +1,11 @@
+.env
+.git
+.gitignore
+node_modules
+dist
+allure-results
+allure-report
+playwright-report
+test-results
+reports
+*.log

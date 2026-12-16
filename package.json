@@ -1,0 +1,32 @@
+{
+  "name": "samgov-devsecops-qa",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hermetic-first SAM.gov API and portal test automation.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test --grep @regression",
+    "test:api": "playwright test tests/api",
+    "test:ui": "playwright test tests/ui",
+    "test:negative": "playwright test --grep @negative",
+    "test:boundary": "playwright test --grep @boundary",
+    "test:param": "playwright test --grep @param",
+    "test:mock-ci": "node scripts/run-mock-ci.mjs",
+    "mock:server": "node mock/server.mjs",
+    "allure:generate": "allure generate \"allure-results/${REPORT_SUFFIX:-local}\" --clean -o \"allure-report/${REPORT_SUFFIX:-local}\"",
+    "allure:open": "allure open \"allure-report/${REPORT_SUFFIX:-local}\"",
+    "security:audit": "npm audit --audit-level=high"
+  },
+  "dependencies": {
+    "@playwright/test": "1.66.0",
+    "allure-playwright": "3.16.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "allure-commandline": "2.46.2",
+    "typescript": "5.9.3"
+  }
+}

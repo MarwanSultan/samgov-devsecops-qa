@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+allure-results/
+allure-report/
+playwright-report/
+test-results/
+reports/
+coverage/
+*.log
+.DS_Store

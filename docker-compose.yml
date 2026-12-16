@@ -1,0 +1,138 @@
+services:
+  mock:
+    build:
+      context: .
+      target: test
+    command: ["npm", "run", "mock:server"]
+    environment:
+      MOCK_PORT: "4010"
+    ports:
+      - "127.0.0.1:4010:4010"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4010/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 3s
+      timeout: 2s
+      retries: 20
+    profiles: [api, ui, smoke, regression, mock-ci]
+
+  api-tests:
+    build:
+      context: .
+      target: test
+    depends_on:
+      mock:
+        condition: service_healthy
+    environment:
+      SAM_ENV: mock
+      SAM_API_BASE_URL: http://mock:4010
+      SAM_UI_BASE_URL: http://mock:4010
+      SAM_API_KEY_MODE: ${SAM_API_KEY_MODE:-header}
+      SAM_API_KEY: ${SAM_API_KEY:-}
+      TEST_TAGS: ${TEST_TAGS:-}
+      MOCK_SERVER_EXTERNAL: "true"
+      REPORT_SUFFIX: ${REPORT_SUFFIX_API:-api-local}
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./reports:/app/reports
+    profiles: [api, smoke, regression]
+    command: ["npm", "run", "test:api"]
+
+  ui-tests:
+    build:
+      context: .
+      target: test
+    depends_on:
+      mock:
+        condition: service_healthy
+    environment:
+      SAM_ENV: mock
+      SAM_API_BASE_URL: http://mock:4010
+      SAM_UI_BASE_URL: http://mock:4010
+      SAM_API_KEY: ${SAM_API_KEY:-}
+      TEST_TAGS: ${TEST_TAGS:-}
+      MOCK_SERVER_EXTERNAL: "true"
+      REPORT_SUFFIX: ${REPORT_SUFFIX_UI:-ui-local}
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./reports:/app/reports
+    profiles: [ui, smoke, regression]
+    command: ["npm", "run", "test:ui"]
+
+  smoke-tests:
+    build:
+      context: .
+      target: test
+    depends_on:
+      mock:
+        condition: service_healthy
+    environment:
+      SAM_ENV: mock
+      SAM_API_BASE_URL: http://mock:4010
+      SAM_UI_BASE_URL: http://mock:4010
+      TEST_TAGS: ${TEST_TAGS:-}
+      MOCK_SERVER_EXTERNAL: "true"
+      REPORT_SUFFIX: ${REPORT_SUFFIX:-smoke-local}
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./reports:/app/reports
+    profiles: [smoke]
+    command: ["npm", "run", "test:smoke"]
+
+  regression-tests:
+    build:
+      context: .
+      target: test
+    depends_on:
+      mock:
+        condition: service_healthy
+    environment:
+      SAM_ENV: mock
+      SAM_API_BASE_URL: http://mock:4010
+      SAM_UI_BASE_URL: http://mock:4010
+      TEST_TAGS: ${TEST_TAGS:-}
+      MOCK_SERVER_EXTERNAL: "true"
+      REPORT_SUFFIX: ${REPORT_SUFFIX:-regression-local}
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./reports:/app/reports
+    profiles: [regression]
+    command: ["npm", "run", "test:regression"]
+
+  mock-ci-tests:
+    build:
+      context: .
+      target: test
+    depends_on:
+      mock:
+        condition: service_healthy
+    environment:
+      SAM_ENV: mock
+      SAM_API_BASE_URL: http://mock:4010
+      SAM_UI_BASE_URL: http://mock:4010
+      TEST_TAGS: ${TEST_TAGS:-}
+      MOCK_SERVER_EXTERNAL: "true"
+      REPORT_SUFFIX: ${REPORT_SUFFIX:-mock-ci}
+    volumes:
+      - ./allure-results:/app/allure-results
+      - ./allure-report:/app/allure-report
+      - ./playwright-report:/app/playwright-report
+      - ./test-results:/app/test-results
+      - ./reports:/app/reports
+    profiles: [mock-ci]
+    command: ["npm", "run", "test:mock-ci"]
