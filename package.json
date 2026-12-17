@@ -37,7 +37,7 @@
     "allure-js-commons": "3.16.0",
     "fast-xml-parser": "5.12.1",
     "husky": "9.1.7",
-    "typescript": "5.9.3"
+    "typescript": "7.0.2"
   },
   "engines": {
     "node": ">=22.18.0"
