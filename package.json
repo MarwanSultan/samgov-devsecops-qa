@@ -32,7 +32,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "24.10.1",
+    "@types/node": "26.6.12",
     "allure": "3.34.1",
     "allure-js-commons": "3.16.0",
     "fast-xml-parser": "5.12.1",
