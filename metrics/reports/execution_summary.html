@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAM.gov DevSecOps QA Metrics</title>
+  <style>
+    :root { color-scheme: dark; --bg:#07111f; --panel:#10243d; --cyan:#32d6d0; --green:#55dfa1; --muted:#9fb3c8; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:radial-gradient(circle at top right,#173b67,#07111f 55%); color:#eff8ff; font-family:Arial,sans-serif; }
+    main { max-width:1180px; margin:auto; padding:48px 28px 64px; }
+    header { display:flex; justify-content:space-between; gap:32px; align-items:flex-end; border-bottom:1px solid #31516f; padding-bottom:24px; }
+    h1 { margin:8px 0 0; font-size:42px; }
+    .eyebrow { color:var(--cyan); letter-spacing:.16em; font-size:12px; font-weight:700; }
+    .timestamp { color:var(--muted); font-size:13px; text-align:right; }
+    .grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-top:28px; }
+    .card { background:linear-gradient(145deg,#153452,#0d2037); border:1px solid #31516f; border-radius:14px; padding:20px; min-height:128px; }
+    .label { color:var(--muted); font-size:11px; letter-spacing:.12em; font-weight:700; }
+    .value { color:var(--green); font-size:30px; font-weight:800; margin-top:12px; }
+    .detail { color:var(--muted); font-size:12px; margin-top:8px; }
+    .bar-row { display:grid; grid-template-columns:150px 1fr 80px; align-items:center; gap:12px; margin:14px 0; }
+    .bar { height:10px; background:#1a3857; border-radius:99px; overflow:hidden; }
+    .bar i { display:block; height:100%; background:linear-gradient(90deg,var(--cyan),var(--green)); }
+    .bar-row b { text-align:right; color:var(--green); }
+    section { margin-top:34px; background:#0d2037; border:1px solid #31516f; border-radius:14px; padding:24px; }
+    h2 { margin:0 0 14px; font-size:18px; }
+    ul { margin:0; padding-left:20px; color:#c6d5e3; line-height:1.8; }
+    code { color:var(--cyan); }
+    @media (max-width:760px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } header { display:block; } .timestamp { text-align:left; margin-top:16px; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><div class="eyebrow">EXECUTIVE QA / DEVSECOPS SNAPSHOT</div><h1>SAM.gov Automation Metrics</h1></div>
+    <div class="timestamp">Generated<br>2026-12-17T15:18:08Z</div>
+  </header>
+  <div class="grid"><article class="card"><div class="label">AUTOMATED TESTS</div><div class="value">25</div><div class="detail">Discovered in selected JUnit report</div></article><article class="card"><div class="label">PASS RATE</div><div class="value">100%</div><div class="detail">Passed / executed</div></article><article class="card"><div class="label">FAILED</div><div class="value">0</div><div class="detail">Execution failures</div></article><article class="card"><div class="label">SKIPPED</div><div class="value">0</div><div class="detail">Skipped / discovered</div></article><article class="card"><div class="label">EXECUTION TIME</div><div class="value">2.496 sec</div><div class="detail">JUnit-reported duration</div></article><article class="card"><div class="label">API TESTS</div><div class="value">20/20</div><div class="detail">API test cases</div></article><article class="card"><div class="label">UI TESTS</div><div class="value">5/5</div><div class="detail">UI test cases</div></article><article class="card"><div class="label">DEPENDENCY AUDIT</div><div class="value">SUCCESS</div><div class="detail">0 total vulnerabilities</div></article><article class="card"><div class="label">SECURITY GATE</div><div class="value">PASS</div><div class="detail">npm audit high threshold</div></article><article class="card"><div class="label">CURRENT CI</div><div class="value">GitHub Actions</div><div class="detail">Repository workflow</div></article><article class="card"><div class="label">JENKINS</div><div class="value">NOT_CONFIGURED</div><div class="detail">Live Jenkins history</div></article><article class="card"><div class="label">CODE COVERAGE</div><div class="value">NOT_INSTRUMENTED</div><div class="detail">No coverage instrumentation</div></article><article class="card"><div class="label">ALLURE TESTS</div><div class="value">25</div><div class="detail">Allure Report 3 result files</div></article><article class="card"><div class="label">ALLURE PASS RATE</div><div class="value">100%</div><div class="detail">Passed / executed</div></article><article class="card"><div class="label">BROKEN</div><div class="value">0</div><div class="detail">Allure broken results</div></article><article class="card"><div class="label">FLAKY CANDIDATES</div><div class="value">0</div><div class="detail">Requires multiple historical executions</div></article></div>
+  <section>
+    <h2>Allure test execution analytics</h2>
+    <div class="bar-row"><span>Passed</span><div class="bar"><i style="width:100.0%"></i></div><b>25</b></div>
+    <div class="bar-row"><span>Failed</span><div class="bar"><i style="width:0%"></i></div><b>0</b></div>
+    <div class="bar-row"><span>Broken</span><div class="bar"><i style="width:0%"></i></div><b>0</b></div>
+    <div class="bar-row"><span>Skipped</span><div class="bar"><i style="width:0%"></i></div><b>0</b></div>
+    <div class="bar-row"><span>Unknown</span><div class="bar"><i style="width:0%"></i></div><b>0</b></div>
+  </section>
+  <section><h2>API versus UI execution</h2><div class="bar-row"><span>API passed</span><div class="bar"><i style="width:100.0%"></i></div><b>20</b></div><div class="bar-row"><span>UI passed</span><div class="bar"><i style="width:100.0%"></i></div><b>5</b></div><div class="bar-row"><span>API duration</span><div class="bar"><i style="width:100.0%"></i></div><b>2841.0</b></div><div class="bar-row"><span>UI duration</span><div class="bar"><i style="width:81.9%"></i></div><b>2327.0</b></div></section>
+  <section><h2>Test category distribution</h2><div class="bar-row"><span>negative</span><div class="bar"><i style="width:83.3%"></i></div><b>5</b></div><div class="bar-row"><span>boundary</span><div class="bar"><i style="width:100.0%"></i></div><b>6</b></div><div class="bar-row"><span>ui</span><div class="bar"><i style="width:66.7%"></i></div><b>4</b></div><div class="bar-row"><span>parameterized</span><div class="bar"><i style="width:83.3%"></i></div><b>5</b></div><div class="bar-row"><span>positive</span><div class="bar"><i style="width:83.3%"></i></div><b>5</b></div></section>
+  <section><h2>Reliability and failure analysis</h2>
+    <p>History available: <b>YES</b></p>
+    <p>Flaky-test percentage: <b>0%</b></p>
+    <p>Current failures: <b>0</b></p>
+  </section>
+  <section>
+    <h2>Evidence and limitations</h2>
+    <ul>
+      <li>JUnit source: <code>/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/local-junit.xml</code></li>
+      <li>Security source: <code>/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json</code></li>
+      <li>API endpoint coverage is limited to <code>SamApiClient</code> methods and is not application code coverage.</li>
+      <li>Functional and UI workflow coverage are unavailable because no formal requirement/workflow inventory exists.</li>
+      <li>Code coverage is unavailable because coverage instrumentation and reports are not configured.</li>
+      <li>Jenkins history is not inferred; live access is required for pipeline metrics.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

@@ -5,9 +5,14 @@ node_modules/
 dist/
 allure-results/
 allure-report/
+allure-history/
 playwright-report/
 test-results/
 reports/
+!metrics/reports/
+!metrics/reports/**
 coverage/
 *.log
+__pycache__/
+*.pyc
 .DS_Store

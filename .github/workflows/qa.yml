@@ -1,0 +1,338 @@
+name: Containerized QA
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qa:
+    name: Containerized API and UI QA
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start run timer
+        run: |
+          echo "DASHBOARD_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+          echo "DASHBOARD_BUILD_TIMESTAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
+
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Record source checkout
+        run: node scripts/dashboard/record-stage.mjs checkout "Source checkout" SUCCESS "$DASHBOARD_STARTED_MS" "$(date +%s%3N)"
+
+      - name: Install dependencies in the Docker build stage
+        id: dependencies
+        continue-on-error: true
+        run: node scripts/dashboard/run-stage.mjs dependencies "Dependency installation" docker build --target dependencies -t samgov-devsecops-qa-dependencies .
+
+      - name: Build test containers
+        id: docker_build
+        continue-on-error: true
+        run: node scripts/dashboard/run-stage.mjs docker-build "Docker image construction" docker compose --profile api --profile ui --profile mock-ci build
+
+      - name: TypeScript validation in Docker
+        id: typescript
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/dashboard/run-stage.mjs typescript "TypeScript validation" docker compose --profile mock-ci run --rm --no-deps mock-ci-tests npm run typecheck
+
+      - name: Dashboard tests in Docker
+        id: dashboard_tests
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/dashboard/run-stage.mjs dashboard-tests "Dashboard unit and browser tests" docker compose --profile mock-ci run --rm --no-deps mock-ci-tests npm run test:dashboard
+
+      - name: Dependency audit in Docker
+        id: security_audit
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        run: >-
+          node scripts/dashboard/run-stage.mjs security-audit "Security audit"
+          docker compose --profile mock-ci run --rm --no-deps mock-ci-tests
+          sh -lc 'mkdir -p reports/dashboard && npm audit --audit-level=high --json > reports/dashboard/npm-audit.json'
+
+      - name: Run API tests in Docker
+        id: api_tests
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          REPORT_SUFFIX: api-${{ github.run_number }}
+        run: node scripts/dashboard/run-stage.mjs api-tests "API test execution" docker compose --profile api run --rm -e REPORT_SUFFIX api-tests
+
+      - name: Run UI tests in Docker
+        id: ui_tests
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          REPORT_SUFFIX: ui-${{ github.run_number }}
+        run: node scripts/dashboard/run-stage.mjs ui-tests "UI test execution" docker compose --profile ui run --rm -e REPORT_SUFFIX ui-tests
+
+      - name: Restore Allure history
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p allure-history
+          branch="${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}"
+          suffix="$(printf '%s' "$branch" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9_-]/-/g')"
+          artifact="samgov-allure-history-$suffix"
+          echo "ALLURE_HISTORY_ARTIFACT=$artifact" >> "$GITHUB_ENV"
+          run_ids="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow qa.yml --limit 30 --json databaseId --jq '.[].databaseId')"
+          while IFS= read -r run_id; do
+            [ -n "$run_id" ] || continue
+            [ "$run_id" = "$GITHUB_RUN_ID" ] && continue
+            target="allure-history/restore-$run_id"
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir "$target" >/dev/null 2>&1 \
+              && [ -f "$target/history.jsonl" ]; then
+              cp "$target/history.jsonl" allure-history/history.jsonl
+              break
+            fi
+          done <<EOF
+          $run_ids
+          EOF
+
+      - name: Generate Allure report in Docker
+        id: allure
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+          ALLURE_RESULTS_DIRS: allure-results/api-${{ github.run_number }},allure-results/ui-${{ github.run_number }}
+          ALLURE_REPORT_DIR: allure-report/${{ github.run_number }}
+          ALLURE_HISTORY_PATH: allure-history/history.jsonl
+        run: >-
+          node scripts/dashboard/run-stage.mjs allure-generation "Allure Report 3 generation"
+          docker compose --profile mock-ci run --rm --no-deps
+          -e ALLURE_RESULTS_DIRS -e ALLURE_REPORT_DIR -e ALLURE_HISTORY_PATH
+          mock-ci-tests npm run allure:generate
+
+      - name: Write Allure execution summary
+        if: always() && steps.docker_build.outcome == 'success'
+        env:
+          ALLURE_RESULTS_DIRS: allure-results/api-${{ github.run_number }},allure-results/ui-${{ github.run_number }}
+        run: >-
+          docker compose --profile mock-ci run --rm --no-deps
+          -v "${GITHUB_STEP_SUMMARY}:/github-step-summary"
+          -e GITHUB_STEP_SUMMARY=/github-step-summary -e ALLURE_RESULTS_DIRS
+          mock-ci-tests node scripts/allure/write-summary.mjs
+
+      - name: Restore recent dashboard history
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p reports/dashboard/history
+          run_ids="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow qa.yml --limit 11 --json databaseId --jq '.[].databaseId')"
+          downloaded=0
+          while IFS= read -r run_id; do
+            [ -n "$run_id" ] || continue
+            [ "$run_id" = "$GITHUB_RUN_ID" ] && continue
+            [ "$downloaded" -lt 10 ] || break
+            target="reports/dashboard/history/$run_id"
+            if gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name samgov-dashboard-history --dir "$target" >/dev/null 2>&1; then
+              downloaded=$((downloaded + 1))
+            else
+              rmdir "$target" 2>/dev/null || true
+            fi
+          done <<EOF
+          $run_ids
+          EOF
+
+      - name: Set dashboard run metadata
+        if: always() && steps.docker_build.outcome == 'success'
+        run: |
+          echo "BUILD_NUMBER=$GITHUB_RUN_NUMBER" >> "$GITHUB_ENV"
+          echo "BUILD_URL=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> "$GITHUB_ENV"
+          echo "BRANCH_NAME=${GITHUB_HEAD_REF:-$GITHUB_REF_NAME}" >> "$GITHUB_ENV"
+          echo "GIT_COMMIT=$GITHUB_SHA" >> "$GITHUB_ENV"
+          echo "DASHBOARD_BUILD_STATUS=SUCCESS" >> "$GITHUB_ENV"
+          echo "DASHBOARD_BUILD_DURATION_MS=$(($(date +%s%3N) - DASHBOARD_STARTED_MS))" >> "$GITHUB_ENV"
+          echo "DASHBOARD_EXPECTED_SUITES=api,ui" >> "$GITHUB_ENV"
+          echo "DASHBOARD_STRICT=true" >> "$GITHUB_ENV"
+          echo "DASHBOARD_TRIGGER=$GITHUB_EVENT_NAME" >> "$GITHUB_ENV"
+          echo "DASHBOARD_HISTORY_DIR=reports/dashboard/history" >> "$GITHUB_ENV"
+          echo "RESOLVED_TARGET_ENV=mock" >> "$GITHUB_ENV"
+          echo "RESOLVED_TEST_SUITE=regression" >> "$GITHUB_ENV"
+
+      - name: Generate dashboard in Docker
+        id: dashboard_generation
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        run: >-
+          node scripts/dashboard/run-stage.mjs dashboard-generation "Dashboard generation"
+          docker compose --profile mock-ci run --rm --no-deps
+          -e BUILD_NUMBER -e BUILD_URL -e BRANCH_NAME -e GIT_COMMIT
+          -e DASHBOARD_BUILD_STATUS -e DASHBOARD_BUILD_DURATION_MS -e DASHBOARD_BUILD_TIMESTAMP
+          -e DASHBOARD_EXPECTED_SUITES -e DASHBOARD_STRICT -e DASHBOARD_TRIGGER
+          -e DASHBOARD_HISTORY_DIR -e RESOLVED_TARGET_ENV -e RESOLVED_TEST_SUITE
+          mock-ci-tests
+          node scripts/dashboard/generate.mjs
+
+      - name: Refresh dashboard with generation stage result
+        id: refresh_dashboard
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        run: >-
+          docker compose --profile mock-ci run --rm --no-deps
+          -e BUILD_NUMBER -e BUILD_URL -e BRANCH_NAME -e GIT_COMMIT
+          -e DASHBOARD_BUILD_STATUS -e DASHBOARD_BUILD_DURATION_MS -e DASHBOARD_BUILD_TIMESTAMP
+          -e DASHBOARD_EXPECTED_SUITES -e DASHBOARD_STRICT -e DASHBOARD_TRIGGER
+          -e DASHBOARD_HISTORY_DIR -e RESOLVED_TARGET_ENV -e RESOLVED_TEST_SUITE
+          mock-ci-tests
+          node scripts/dashboard/generate.mjs
+
+      - name: Start report publication timer
+        if: always()
+        run: echo "REPORT_PUBLICATION_STARTED_MS=$(date +%s%3N)" >> "$GITHUB_ENV"
+
+      - name: Upload QA reports
+        id: upload_reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samgov-qa-reports
+          path: |
+            reports/dashboard/index.html
+            reports/dashboard/dashboard.css
+            reports/dashboard/dashboard.js
+            reports/dashboard/dashboard.json
+            reports/dashboard/npm-audit.json
+            reports/dashboard/stages/
+            reports/*-junit.xml
+            playwright-report/
+            allure-results/
+            allure-report/
+            allure-history/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Record report publication
+        if: always()
+        env:
+          REPORT_UPLOAD_OUTCOME: ${{ steps.upload_reports.outcome }}
+        run: |
+          status="$(printf '%s' "$REPORT_UPLOAD_OUTCOME" | tr '[:lower:]' '[:upper:]')"
+          node scripts/dashboard/record-stage.mjs report-publication "Report publication" "$status" "$REPORT_PUBLICATION_STARTED_MS" "$(date +%s%3N)"
+
+      - name: Refresh dashboard with publication status
+        id: final_dashboard_generation
+        if: always() && steps.docker_build.outcome == 'success'
+        continue-on-error: true
+        env:
+          REPORT_UPLOAD_OUTCOME: ${{ steps.upload_reports.outcome }}
+          DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          IMAGE_BUILD: ${{ steps.docker_build.outcome }}
+          TYPESCRIPT: ${{ steps.typescript.outcome }}
+          DASHBOARD_TESTS: ${{ steps.dashboard_tests.outcome }}
+          SECURITY_AUDIT: ${{ steps.security_audit.outcome }}
+          API_TESTS: ${{ steps.api_tests.outcome }}
+          UI_TESTS: ${{ steps.ui_tests.outcome }}
+          ALLURE: ${{ steps.allure.outcome }}
+          INITIAL_DASHBOARD: ${{ steps.dashboard_generation.outcome }}
+          DASHBOARD: ${{ steps.refresh_dashboard.outcome }}
+        run: |
+          status=SUCCESS
+          for outcome in "$DEPENDENCIES" "$IMAGE_BUILD" "$TYPESCRIPT" "$DASHBOARD_TESTS" \
+            "$SECURITY_AUDIT" "$API_TESTS" "$UI_TESTS" "$ALLURE" "$INITIAL_DASHBOARD" \
+            "$DASHBOARD" "$REPORT_UPLOAD_OUTCOME"; do
+            if [ "$outcome" != "success" ]; then status=FAILURE; fi
+          done
+          export DASHBOARD_BUILD_STATUS="$status"
+          export DASHBOARD_BUILD_DURATION_MS=$(($(date +%s%3N) - DASHBOARD_STARTED_MS))
+          echo "DASHBOARD_BUILD_STATUS=$DASHBOARD_BUILD_STATUS" >> "$GITHUB_ENV"
+          echo "DASHBOARD_BUILD_DURATION_MS=$DASHBOARD_BUILD_DURATION_MS" >> "$GITHUB_ENV"
+          docker compose --profile mock-ci run --rm --no-deps \
+            -e BUILD_NUMBER -e BUILD_URL -e BRANCH_NAME -e GIT_COMMIT \
+            -e DASHBOARD_BUILD_STATUS -e DASHBOARD_BUILD_DURATION_MS -e DASHBOARD_BUILD_TIMESTAMP \
+            -e DASHBOARD_EXPECTED_SUITES -e DASHBOARD_STRICT -e DASHBOARD_TRIGGER \
+            -e DASHBOARD_HISTORY_DIR -e RESOLVED_TARGET_ENV -e RESOLVED_TEST_SUITE \
+            mock-ci-tests node scripts/dashboard/generate.mjs
+
+      - name: Upload final QA dashboard
+        id: upload_dashboard
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samgov-qa-dashboard
+          path: |
+            reports/dashboard/index.html
+            reports/dashboard/dashboard.css
+            reports/dashboard/dashboard.js
+            reports/dashboard/dashboard.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload dashboard history data
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: samgov-dashboard-history
+          path: reports/dashboard/dashboard.json
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Upload Allure history
+        id: allure_history
+        if: always() && steps.docker_build.outcome == 'success'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.ALLURE_HISTORY_ARTIFACT }}
+          path: allure-history/history.jsonl
+          if-no-files-found: ignore
+          retention-days: 90
+
+      - name: Write GitHub Actions run summary
+        if: always() && steps.docker_build.outcome == 'success'
+        env:
+          GITHUB_ARTIFACT_URL: ${{ steps.upload_dashboard.outputs.artifact-url }}
+        run: >-
+          docker compose --profile mock-ci run --rm --no-deps
+          -v "${GITHUB_STEP_SUMMARY}:/github-step-summary"
+          -e GITHUB_STEP_SUMMARY=/github-step-summary -e GITHUB_ARTIFACT_URL
+          mock-ci-tests
+          node scripts/dashboard/write-github-summary.mjs
+
+      - name: Stop Docker services
+        if: always()
+        run: docker compose --profile api --profile ui --profile mock-ci down --remove-orphans
+
+      - name: Enforce CI quality gate
+        if: always()
+        env:
+          DEPENDENCIES: ${{ steps.dependencies.outcome }}
+          IMAGE_BUILD: ${{ steps.docker_build.outcome }}
+          TYPESCRIPT: ${{ steps.typescript.outcome }}
+          DASHBOARD_TESTS: ${{ steps.dashboard_tests.outcome }}
+          SECURITY_AUDIT: ${{ steps.security_audit.outcome }}
+          API_TESTS: ${{ steps.api_tests.outcome }}
+          UI_TESTS: ${{ steps.ui_tests.outcome }}
+          ALLURE: ${{ steps.allure.outcome }}
+          DASHBOARD: ${{ steps.refresh_dashboard.outcome }}
+          REPORT_UPLOAD: ${{ steps.upload_reports.outcome }}
+          FINAL_DASHBOARD: ${{ steps.final_dashboard_generation.outcome }}
+          DASHBOARD_UPLOAD: ${{ steps.upload_dashboard.outcome }}
+          ALLURE_HISTORY_UPLOAD: ${{ steps.allure_history.outcome }}
+        run: |
+          failed=0
+          for outcome in "$DEPENDENCIES" "$IMAGE_BUILD" "$TYPESCRIPT" "$DASHBOARD_TESTS" \
+            "$SECURITY_AUDIT" "$API_TESTS" "$UI_TESTS" "$ALLURE" "$DASHBOARD" "$REPORT_UPLOAD" \
+            "$FINAL_DASHBOARD" "$DASHBOARD_UPLOAD" "$ALLURE_HISTORY_UPLOAD"; do
+            if [ "$outcome" != "success" ]; then
+              failed=1
+            fi
+          done
+          exit "$failed"

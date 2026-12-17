@@ -199,7 +199,7 @@ function render(data) {
   setText("build-trigger", build.trigger);
   setText("target-environment", build.targetEnvironment);
   setText("test-suite", build.testSuite);
-  setText("test-status-note", `Build status: ${build.status}. Test status is summarized separately from the Jenkins build result.`);
+  setText("test-status-note", `Workflow status: ${build.status}. Test status is summarized separately from the overall run result.`);
 
   setText("total-tests", data.tests.total);
   setText("passed-tests", data.tests.passed);
@@ -227,10 +227,8 @@ function render(data) {
     warnings.hidden = false;
   }
 
-  setLink("jenkins-link", data.links.jenkinsBuild, "Jenkins build");
-  setLink("allure-link", data.links.allure, "Allure report");
-  setLink("api-report-link", data.links.apiPlaywright, "API Playwright report");
-  setLink("ui-report-link", data.links.uiPlaywright, "UI Playwright report");
+  setLink("actions-link", data.links.githubRun, "GitHub Actions run");
+  setLink("artifacts-link", data.links.reportArtifacts, "Download reports");
   setText("generated-at", `Dashboard generated ${new Date(data.generatedAt).toLocaleString()}`);
   renderHistory(data.history);
 }

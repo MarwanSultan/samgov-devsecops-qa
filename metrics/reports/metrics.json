@@ -1,0 +1,595 @@
+{
+  "allure": {
+    "api": {
+      "broken": 0,
+      "duration_ms": 2841.0,
+      "failed": 0,
+      "pass_rate": 100.0,
+      "passed": 20,
+      "skipped": 0,
+      "total": 20,
+      "unknown": 0
+    },
+    "average_duration_ms": 206.72,
+    "categories": {
+      "boundary": 6,
+      "negative": 5,
+      "parameterized": 5,
+      "positive": 5,
+      "ui": 4
+    },
+    "counts": {
+      "broken": 0,
+      "failed": 0,
+      "passed": 25,
+      "skipped": 0,
+      "unknown": 0
+    },
+    "duration_ms": 5168.0,
+    "failure_analysis": [],
+    "failure_rate": 0.0,
+    "pass_rate": 100.0,
+    "reliability": {
+      "flaky_test_candidates": [],
+      "flaky_test_percentage": 0.0,
+      "history_available": true,
+      "test_stability": [
+        {
+          "executions": 3,
+          "name": "api/positive.spec.ts \u203a API positive @api @positive @smoke - entity lookup returns a valid contract",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/parameterized.spec.ts \u203a Parameterized API filters @api @param @regression \u203a filters by award notice with construction NAICS",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/positive.spec.ts \u203a API positive @api @positive @regression - opportunities honor a one-record page request",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/negative.spec.ts \u203a API negative @api @negative @regression - entity lookup rejects a missing key in the mock contract",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/positive.spec.ts \u203a API positive @api @positive @smoke - opportunities search returns a valid contract",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "ui/search-portal.spec.ts \u203a UI boundary @ui @boundary @regression - keyword length is bounded",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/negative.spec.ts \u203a API negative @api @negative @regression - missing API key is rejected without disclosure",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/positive.spec.ts \u203a API positive @api @positive @regression - opportunities accept a valid notice and NAICS filter",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "ui/search-portal.spec.ts \u203a UI regression @ui @regression - applies a notice type filter",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/boundary.spec.ts \u203a API boundary @api @boundary @regression - same-day and maximum date windows are accepted",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/boundary.spec.ts \u203a API boundary @api @boundary @regression - offset beyond available pages returns an empty result set",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "ui/search-portal.spec.ts \u203a UI smoke @ui @smoke - searches opportunities by keyword",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/negative.spec.ts \u203a API negative @api @negative @regression - blank and invalid API keys are rejected",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/parameterized.spec.ts \u203a Parameterized API filters @api @param @regression \u203a filters by solicitation with IT NAICS",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/boundary.spec.ts \u203a API boundary @api @boundary @regression - minimum and maximum page limits are accepted",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/negative.spec.ts \u203a API negative @api @negative @regression - malformed dates, filters, and parameter bounds return safe errors",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "ui/search-portal.spec.ts \u203a UI regression @ui @regression - new searches replace prior results",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "ui/search-portal.spec.ts \u203a UI regression @ui @regression - no-results state is clear and stable",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/boundary.spec.ts \u203a API boundary @api @boundary @regression - date range beyond the maximum is rejected",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/parameterized.spec.ts \u203a Parameterized API filters @api @param @regression \u203a filters by pre-solicitation with healthcare NAICS",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/negative.spec.ts \u203a API negative @api @negative @regression - missing required dates return a controlled error",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/parameterized.spec.ts \u203a Parameterized API filters @api @param @regression \u203a filters by special notice with cyber NAICS",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/positive.spec.ts \u203a API positive @api @positive @regression - entity lookup accepts a UEI filter",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/boundary.spec.ts \u203a API boundary @api @boundary @regression - retries transient errors and caps persistent retries",
+          "passed": 3,
+          "stability_percent": 100.0
+        },
+        {
+          "executions": 3,
+          "name": "api/parameterized.spec.ts \u203a Parameterized API filters @api @param @regression \u203a filters by sources sought with engineering NAICS",
+          "passed": 3,
+          "stability_percent": 100.0
+        }
+      ]
+    },
+    "slowest_tests": [
+      {
+        "duration_ms": 661,
+        "name": "API boundary @api @boundary @regression - retries transient errors and caps persistent retries",
+        "test_type": "api"
+      },
+      {
+        "duration_ms": 589,
+        "name": "UI regression @ui @regression - new searches replace prior results",
+        "test_type": "ui"
+      },
+      {
+        "duration_ms": 469,
+        "name": "UI smoke @ui @smoke - searches opportunities by keyword",
+        "test_type": "ui"
+      },
+      {
+        "duration_ms": 458,
+        "name": "UI regression @ui @regression - no-results state is clear and stable",
+        "test_type": "ui"
+      },
+      {
+        "duration_ms": 458,
+        "name": "API boundary @api @boundary @regression - minimum and maximum page limits are accepted",
+        "test_type": "api"
+      },
+      {
+        "duration_ms": 454,
+        "name": "API boundary @api @boundary @regression - date range beyond the maximum is rejected",
+        "test_type": "api"
+      },
+      {
+        "duration_ms": 448,
+        "name": "UI regression @ui @regression - applies a notice type filter",
+        "test_type": "ui"
+      },
+      {
+        "duration_ms": 447,
+        "name": "API boundary @api @boundary @regression - same-day and maximum date windows are accepted",
+        "test_type": "api"
+      },
+      {
+        "duration_ms": 446,
+        "name": "API boundary @api @boundary @regression - offset beyond available pages returns an empty result set",
+        "test_type": "api"
+      },
+      {
+        "duration_ms": 363,
+        "name": "UI boundary @ui @boundary @regression - keyword length is bounded",
+        "test_type": "ui"
+      }
+    ],
+    "status": "AVAILABLE",
+    "total": 25,
+    "ui": {
+      "broken": 0,
+      "duration_ms": 2327.0,
+      "failed": 0,
+      "pass_rate": 100.0,
+      "passed": 5,
+      "skipped": 0,
+      "total": 5,
+      "unknown": 0
+    }
+  },
+  "api": {
+    "duration_ms": 2841.0,
+    "executed": 20,
+    "failed": 0,
+    "failure_rate": 0.0,
+    "pass_rate": 100.0,
+    "passed": 20,
+    "skip_rate": 0.0,
+    "skipped": 0,
+    "total": 20
+  },
+  "architecture": {
+    "current_ci": "GitHub Actions",
+    "docker": "IMPLEMENTED",
+    "jenkins": "HISTORICAL_ONLY",
+    "parallel_execution": {
+      "api_ui_parallel_in_current_workflow": false,
+      "ci_workers": 1,
+      "playwright_fully_parallel": true
+    },
+    "reporting": [
+      "JUnit XML",
+      "Playwright HTML",
+      "Allure"
+    ],
+    "supported_execution_environments": [
+      "mock",
+      "alpha",
+      "prod"
+    ],
+    "test_categories": [
+      "positive",
+      "negative",
+      "boundary",
+      "parameterized",
+      "ui"
+    ]
+  },
+  "coverage": {
+    "api_endpoint_coverage": {
+      "coverage_percent": 100.0,
+      "inventory": [
+        "searchEntities",
+        "searchOpportunities"
+      ],
+      "scope": "SamApiClient methods, not application code coverage",
+      "status": "CALCULATED",
+      "tested": [
+        "searchEntities",
+        "searchOpportunities"
+      ]
+    },
+    "code_coverage": {
+      "reason": "No code coverage tool or report is configured.",
+      "recommendation": "Add c8 or nyc instrumentation to the Playwright process and publish the coverage report.",
+      "status": "NOT_INSTRUMENTED"
+    },
+    "functional_test_coverage": {
+      "reason": "No formal requirements or application feature inventory is available.",
+      "status": "NOT_CALCULATED"
+    },
+    "ui_workflow_coverage": {
+      "reason": "No formal UI workflow inventory is available.",
+      "status": "NOT_CALCULATED"
+    }
+  },
+  "generated_at": "2026-12-17T15:18:08Z",
+  "history": {
+    "available": true,
+    "builds": [
+      {
+        "generated_at": "2026-12-17T14:28:22Z",
+        "jenkins": {
+          "aborted_builds": null,
+          "available": false,
+          "average_build_duration_ms": null,
+          "failed_builds": null,
+          "history": [],
+          "pipeline_success_rate": null,
+          "reason": "JENKINS_URL and JENKINS_JOB are not configured.",
+          "status": "NOT_CONFIGURED",
+          "successful_builds": null,
+          "total_pipeline_executions": null
+        },
+        "run_id": null,
+        "security": {
+          "npm_audit": {
+            "error": null,
+            "gate_status": "PASS",
+            "policy": "npm audit --audit-level=high",
+            "report_status": "VALID",
+            "source": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json",
+            "status": "SUCCESS",
+            "vulnerabilities": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total": 0
+            }
+          },
+          "security_controls": {
+            "container_image_scanning": "NOT_CONFIGURED",
+            "dast": "NOT_CONFIGURED",
+            "dependency_audit": "IMPLEMENTED",
+            "sast": "NOT_CONFIGURED",
+            "secret_scanning": "NOT_CONFIGURED"
+          },
+          "security_gate_status": "PASS"
+        },
+        "tests": {
+          "duration_ms": 2257.334,
+          "executed": 25,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "pass_rate": 100.0,
+          "passed": 25,
+          "skip_rate": 0.0,
+          "skipped": 0,
+          "total": 25
+        }
+      },
+      {
+        "generated_at": "2026-12-17T14:28:45Z",
+        "jenkins": {
+          "aborted_builds": null,
+          "available": false,
+          "average_build_duration_ms": null,
+          "failed_builds": null,
+          "history": [],
+          "pipeline_success_rate": null,
+          "reason": "JENKINS_URL and JENKINS_JOB are not configured.",
+          "status": "NOT_CONFIGURED",
+          "successful_builds": null,
+          "total_pipeline_executions": null
+        },
+        "run_id": null,
+        "security": {
+          "npm_audit": {
+            "error": null,
+            "gate_status": "PASS",
+            "policy": "npm audit --audit-level=high",
+            "report_status": "VALID",
+            "source": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json",
+            "status": "SUCCESS",
+            "vulnerabilities": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total": 0
+            }
+          },
+          "security_controls": {
+            "container_image_scanning": "NOT_CONFIGURED",
+            "dast": "NOT_CONFIGURED",
+            "dependency_audit": "IMPLEMENTED",
+            "sast": "NOT_CONFIGURED",
+            "secret_scanning": "NOT_CONFIGURED"
+          },
+          "security_gate_status": "PASS"
+        },
+        "tests": {
+          "duration_ms": 2257.334,
+          "executed": 25,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "pass_rate": 100.0,
+          "passed": 25,
+          "skip_rate": 0.0,
+          "skipped": 0,
+          "total": 25
+        }
+      },
+      {
+        "generated_at": "2026-12-17T15:17:48Z",
+        "jenkins": {
+          "aborted_builds": null,
+          "available": false,
+          "average_build_duration_ms": null,
+          "failed_builds": null,
+          "history": [],
+          "pipeline_success_rate": null,
+          "reason": "JENKINS_URL and JENKINS_JOB are not configured.",
+          "status": "NOT_CONFIGURED",
+          "successful_builds": null,
+          "total_pipeline_executions": null
+        },
+        "run_id": null,
+        "security": {
+          "npm_audit": {
+            "error": null,
+            "gate_status": "PASS",
+            "policy": "npm audit --audit-level=high",
+            "report_status": "VALID",
+            "source": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json",
+            "status": "SUCCESS",
+            "vulnerabilities": {
+              "critical": 0,
+              "high": 0,
+              "low": 0,
+              "medium": 0,
+              "total": 0
+            }
+          },
+          "security_controls": {
+            "container_image_scanning": "NOT_CONFIGURED",
+            "dast": "NOT_CONFIGURED",
+            "dependency_audit": "IMPLEMENTED",
+            "sast": "NOT_CONFIGURED",
+            "secret_scanning": "NOT_CONFIGURED"
+          },
+          "security_gate_status": "PASS"
+        },
+        "tests": {
+          "duration_ms": 2334.8810000000003,
+          "executed": 25,
+          "failed": 0,
+          "failure_rate": 0.0,
+          "pass_rate": 100.0,
+          "passed": 25,
+          "skip_rate": 0.0,
+          "skipped": 0,
+          "total": 25
+        }
+      }
+    ],
+    "trends": {
+      "test_failures": [
+        {
+          "generated_at": "2026-12-17T14:28:22Z",
+          "value": 0
+        },
+        {
+          "generated_at": "2026-12-17T14:28:45Z",
+          "value": 0
+        },
+        {
+          "generated_at": "2026-12-17T15:17:48Z",
+          "value": 0
+        }
+      ],
+      "test_pass_rate": [
+        {
+          "generated_at": "2026-12-17T14:28:22Z",
+          "value": 100.0
+        },
+        {
+          "generated_at": "2026-12-17T14:28:45Z",
+          "value": 100.0
+        },
+        {
+          "generated_at": "2026-12-17T15:17:48Z",
+          "value": 100.0
+        }
+      ]
+    }
+  },
+  "jenkins": {
+    "aborted_builds": null,
+    "available": false,
+    "average_build_duration_ms": null,
+    "failed_builds": null,
+    "history": [],
+    "pipeline_success_rate": null,
+    "reason": "JENKINS_URL and JENKINS_JOB are not configured.",
+    "status": "NOT_CONFIGURED",
+    "successful_builds": null,
+    "total_pipeline_executions": null
+  },
+  "schema_version": 1,
+  "security": {
+    "npm_audit": {
+      "error": null,
+      "gate_status": "PASS",
+      "policy": "npm audit --audit-level=high",
+      "report_status": "VALID",
+      "source": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json",
+      "status": "SUCCESS",
+      "vulnerabilities": {
+        "critical": 0,
+        "high": 0,
+        "low": 0,
+        "medium": 0,
+        "total": 0
+      }
+    },
+    "security_controls": {
+      "container_image_scanning": "NOT_CONFIGURED",
+      "dast": "NOT_CONFIGURED",
+      "dependency_audit": "IMPLEMENTED",
+      "sast": "NOT_CONFIGURED",
+      "secret_scanning": "NOT_CONFIGURED"
+    },
+    "security_gate_status": "PASS"
+  },
+  "source_evidence": {
+    "allure": [
+      "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/allure-results/local"
+    ],
+    "allure_history": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/allure-history/history.jsonl",
+    "audit": "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/dashboard/npm-audit.json",
+    "junit": [
+      "/Users/marwansultan/test_automation/job_search/samgov-devsecops-qa/reports/local-junit.xml"
+    ]
+  },
+  "test_distribution": {
+    "boundary": 5,
+    "negative": 5,
+    "parameterized": 5,
+    "positive": 5,
+    "ui": 5,
+    "unclassified": 0
+  },
+  "tests": {
+    "duration_ms": 2495.5099999999998,
+    "executed": 25,
+    "failed": 0,
+    "failure_rate": 0.0,
+    "pass_rate": 100.0,
+    "passed": 25,
+    "skip_rate": 0.0,
+    "skipped": 0,
+    "total": 25
+  },
+  "ui": {
+    "duration_ms": 2327.0,
+    "executed": 5,
+    "failed": 0,
+    "failure_rate": 0.0,
+    "pass_rate": 100.0,
+    "passed": 5,
+    "skip_rate": 0.0,
+    "skipped": 0,
+    "total": 5
+  },
+  "validation": {
+    "duplicate_test_keys": [],
+    "errors": [],
+    "warnings": []
+  }
+}

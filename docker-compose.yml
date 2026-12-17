@@ -134,5 +134,6 @@ services:
       - ./playwright-report:/app/playwright-report
       - ./test-results:/app/test-results
       - ./reports:/app/reports
+      - ./allure-history:/app/allure-history
     profiles: [mock-ci]
     command: ["npm", "run", "test:mock-ci"]

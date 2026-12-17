@@ -2,6 +2,11 @@ import { performance } from "node:perf_hooks";
 import type { APIRequestContext, APIResponse } from "@playwright/test";
 import type { SamEnvironmentConfig } from "../../config/environments";
 import { configureRedaction, logEvent, redactText } from "../utils/logger";
+import {
+  recordApiError,
+  recordApiRequest,
+  recordApiResponse
+} from "../reporting/allure";
 
 export type QueryValue = string | number | boolean;
 export type QueryParams = Record<string, QueryValue>;
@@ -47,6 +52,7 @@ export class SamApiClient {
     }
     const headers: Record<string, string> = { "x-correlation-id": correlationId };
     const query: Record<string, string | number | boolean> = { ...params };
+    await recordApiRequest(path, "GET");
 
     if (apiKey !== undefined && apiKey !== null) {
       if (this.config.apiKeyMode === "header") headers["x-api-key"] = apiKey;
@@ -72,9 +78,11 @@ export class SamApiClient {
           correlationId,
           error: safeMessage
         });
+        await recordApiError(safeMessage);
         throw new Error(safeMessage);
       }
       const latencyMs = Math.round(performance.now() - startedAt);
+      await recordApiResponse(path, response.status(), latencyMs);
       logEvent(response.status() === 429 || response.status() >= 500 ? "warn" : "info", "sam_api_response", {
         method: "GET",
         path,
