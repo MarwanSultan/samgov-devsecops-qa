@@ -1,8 +1,14 @@
 import { expect, type APIResponse, type TestInfo } from "@playwright/test";
 import type { ZodType } from "zod";
+import {
+  recordApiResponseValidation,
+  recordApiSchemaValidation
+} from "../reporting/allure";
 
 export async function expectStatus(response: APIResponse, status: number): Promise<void> {
-  expect(response.status()).toBe(status);
+  const actual = response.status();
+  await recordApiResponseValidation(actual === status, actual, status);
+  expect(actual).toBe(status);
 }
 
 export async function expectJsonContentType(response: APIResponse): Promise<void> {
@@ -15,6 +21,7 @@ export async function expectSchema<T>(
 ): Promise<T> {
   const payload: unknown = await response.json();
   const result = schema.safeParse(payload);
+  await recordApiSchemaValidation(result.success, result.success ? undefined : JSON.stringify(result.error.issues));
   expect(result.success, result.success ? undefined : JSON.stringify(result.error.issues)).toBe(true);
   if (!result.success) throw result.error;
   return result.data;

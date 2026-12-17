@@ -4,9 +4,8 @@ A hermetic-first Playwright Test framework for SAM.gov Contract Opportunities an
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 22.18+
 - Docker Engine and Docker Compose (for container runs)
-- Java 17+ (for local Allure report generation)
 - A SAM.gov API key only for live Alpha/production execution
 
 ## Local setup and offline run
@@ -51,7 +50,7 @@ docker compose --profile regression run --rm regression-tests
 docker compose --profile mock-ci run --rm mock-ci-tests
 ```
 
-The image includes Node, Chromium dependencies/browser, Java 17, and the Allure CLI. Mock runs do not consume SAM.gov quota. Compose writes reports into the workspace output directories.
+The image includes Node, Chromium dependencies/browser, and the Allure Report 3 npm CLI. Mock runs do not consume SAM.gov quota. Compose writes reports into the workspace output directories.
 
 ## Switching environments
 
@@ -73,16 +72,63 @@ Live tests can use real rate-limited data and are intentionally excluded from Gi
 - JUnit XML: `reports/<suffix>-junit.xml`
 - Playwright HTML: `playwright-report/<suffix>/index.html`
 - Allure results: `allure-results/<suffix>/`
+- Allure Report 3 HTML: `allure-report/<suffix>/`
 - Playwright traces, screenshots, and videos on failure: `test-results/<suffix>/`
 - Consolidated QA dashboard: `reports/dashboard/index.html` with machine-readable metrics in `reports/dashboard/dashboard.json`
 
-Run `npm run allure:generate` then `npm run allure:open` to view the default `local` Allure results. GitHub Actions uploads JUnit, Allure, Playwright, traces, screenshots, and the dashboard as the `samgov-qa-reports` artifact. API response attachments contain only status, content type, and correlation ID; response bodies and credentials are not logged.
+### Allure Report 3
+
+Prerequisites and local setup:
+
+- Node.js 22.18 or newer and npm.
+- Install project dependencies with `npm ci`.
+- Install Chromium with `npx playwright install chromium` when you also plan to run tests.
+
+Run the offline mock suite and then generate the report:
+
+```sh
+npm run test:mock-ci
+npm run allure:generate
+```
+
+To generate a report from existing Allure results, run only:
+
+```sh
+npm run allure:generate
+```
+
+The generator reads `allure-results/local` by default and exits with an error if that directory is missing or has no `*-result.json` files. The report uses `allurerc.mjs`, records API/UI labels and parameters, and groups failure evidence into assertion, infrastructure, test-defect, application, and unclassified categories.
+
+Open the default `local` report:
+
+```sh
+npm run allure:open
+```
+
+The default report output is exactly `allure-report/local/index.html`.
+
+Set `REPORT_SUFFIX` to use another results and report directory. For example:
+
+```sh
+REPORT_SUFFIX=api-local npm run allure:generate
+REPORT_SUFFIX=api-local npm run allure:open
+```
+
+This reads `allure-results/api-local` and writes `allure-report/api-local/index.html`.
+
+To generate the default `local` report in Docker from the existing host results:
+
+```sh
+REPORT_SUFFIX=local docker compose --profile mock-ci run --build --no-deps --rm mock-ci-tests npm run allure:generate
+```
+
+The Compose volume writes the generated report to the host at `allure-report/local/index.html`. GitHub Actions uploads JUnit, Allure results, Allure HTML, Playwright, traces, screenshots, and the dashboard as the `samgov-qa-reports` artifact. API response attachments contain only status, content type, and correlation ID; response bodies and credentials are not logged.
 
 ## GitHub Actions
 
 The [QA workflow](./.github/workflows/qa.yml) runs on pushes, pull requests, manual dispatch, and a weekly schedule. GitHub Actions creates a check on the commit automatically; the job is named **Containerized API and UI QA**. Every test suite, type check, dependency audit, dashboard test, and Allure generation command runs in the project Docker image. Pull requests and scheduled runs use the deterministic mock, so they need no SAM.gov API key and do not consume live quota.
 
-The Actions run summary shows build/quality status and overall/API/UI test counts. Download **samgov-qa-dashboard** from the run’s Artifacts section to open the final dashboard (`reports/dashboard/index.html`); **samgov-qa-reports** contains JUnit XML, Allure, Playwright HTML, traces, and screenshots. The dashboard JSON is also uploaded as **samgov-dashboard-history**; later runs retrieve up to ten prior summaries for trend charts. Artifacts are retained for 30 days (dashboard history for 90 days).
+The Actions run summary shows build/quality status and Allure Report 3 overall/API/UI test counts. Download **samgov-qa-reports** to open `allure-report/<run-number>/index.html`; it contains JUnit XML, Allure results, Allure Report 3 HTML, Playwright HTML, traces, and screenshots. Branch-specific Allure history is restored from the latest `samgov-allure-history-<branch>` artifact and uploaded for 90 days. The existing dashboard history remains available for the current Node dashboard.
 
 The workflow uses least-privilege read permissions and pins its Actions to commit SHAs. To require the result before merging, configure branch protection or a ruleset and select **Containerized API and UI QA** as a required status check. Scheduled runs are mock-only; approved live Alpha/production execution remains a deliberate manual operation.
 
@@ -97,6 +143,35 @@ The dashboard aggregates API/UI JUnit files, GitHub Actions run metadata, record
 Trend charts use up to the latest ten available Actions runs, including the current run. When prior workflow artifacts are unavailable, the dashboard reports that instead of inventing trend data.
 
 For local checks, run `docker compose --profile mock-ci run --build --rm mock-ci-tests npm run typecheck`, `docker compose --profile mock-ci run --rm mock-ci-tests npm run test:dashboard`, and `docker compose --profile mock-ci run --rm mock-ci-tests`. To troubleshoot missing or invalid values, inspect `reports/dashboard/dashboard.json` (`validation.errors` and `warnings`), confirm the expected `reports/<suite>-<run-number>-junit.xml` files, and review the Actions run log. The generator exits nonzero when strict validation fails.
+
+### Allure Report 3 strategy
+
+Allure Report 3 is the primary detailed test-reporting engine. `allure-playwright` writes result files; `allure` generates the HTML report. The report configuration is in `allurerc.mjs`, and generation is implemented by `scripts/allure/generate.mjs`.
+
+The Allure result model includes:
+
+- Positive, negative, boundary, parameterized, API, UI, regression, and smoke labels.
+- API endpoint, HTTP method, response status, response time, response validation, and schema validation parameters.
+- UI workflow, browser, navigation path, assertion steps, and browser console-error attachments.
+- Stable history IDs for test reliability comparison.
+- Failure-category labels for assertion, infrastructure, test-defect, application, and unclassified evidence.
+
+Allure history is stored in `allure-history/history.jsonl`. GitHub Actions restores the latest branch-specific history artifact, generates the current report, and uploads the updated history artifact. Pull-request and main reports are distinguished by branch-specific artifact names. Concurrent runs on the same branch are prevented by the existing workflow concurrency group. Artifact history is retention-bound; a dedicated reporting branch or GitHub Pages deployment can be added if repository settings permit it.
+
+See [docs/ALLURE-REPORTING.md](./docs/ALLURE-REPORTING.md) for the complete reporting strategy and limitations.
+
+## Evidence-based Python metrics
+
+The standard-library-only Python collector reads Allure result files, Allure history, JUnit XML, and npm audit reports without requiring Jenkins credentials or adding a Python dependency:
+
+```sh
+npm run metrics:generate
+npm run test:metrics
+```
+
+It writes `metrics/reports/metrics.json`, `metrics.csv`, `execution_summary.html`, `linkedin-report.png`, and `dashboard-report.png`. The collector uses `reports/local-junit.xml` and `allure-results/local` when present. Pass `--junit` or `--allure-results` repeatedly for another report selection. Jenkins REST metrics remain `NOT_CONFIGURED` until `JENKINS_URL` and `JENKINS_JOB` are supplied.
+
+The JSON report distinguishes verified implementation capabilities, actual execution results, unavailable metrics, and validation warnings. It does not infer code coverage, formal functional/UI workflow coverage, or Jenkins history. A valid npm audit report is distinguished from a successful security gate: the report records zero known vulnerabilities, while SAST, DAST, secret scanning, and container scanning remain `NOT_CONFIGURED`.
 
 ## Scope and contract notes
 

@@ -1,5 +1,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import type { SamEnvironmentConfig } from "../../config/environments";
+import * as allure from "allure-js-commons";
+import { recordUiNavigation } from "../reporting/allure";
 
 export class SamSearchPage {
   readonly keywordInput: Locator;
@@ -23,13 +25,18 @@ export class SamSearchPage {
 
   async open(): Promise<void> {
     const url = new URL(this.config.uiSearchPath, `${this.config.uiBaseUrl}/`);
-    await this.page.goto(url.toString());
+    await recordUiNavigation(url.pathname);
+    await allure.step("Navigate to SAM.gov search page", async () => {
+      await this.page.goto(url.toString());
+    });
     await expect(this.keywordInput).toBeVisible();
   }
 
   async search(keyword: string, noticeType?: string): Promise<void> {
-    await this.keywordInput.fill(keyword);
-    if (noticeType) await this.noticeTypeSelect.selectOption(noticeType);
-    await this.searchButton.click();
+    await allure.step("Submit SAM.gov search", async () => {
+      await this.keywordInput.fill(keyword);
+      if (noticeType) await this.noticeTypeSelect.selectOption(noticeType);
+      await this.searchButton.click();
+    });
   }
 }

@@ -17,11 +17,13 @@
     "test:param": "playwright test --grep @param",
     "test:mock-ci": "node scripts/run-mock-ci.mjs",
     "mock:server": "node mock/server.mjs",
-    "allure:generate": "allure generate \"allure-results/${REPORT_SUFFIX:-local}\" --clean -o \"allure-report/${REPORT_SUFFIX:-local}\"",
+    "allure:generate": "node scripts/allure/generate.mjs",
     "allure:open": "allure open \"allure-report/${REPORT_SUFFIX:-local}\"",
     "security:audit": "npm audit --audit-level=high",
     "dashboard:generate": "node scripts/dashboard/generate.mjs",
-    "test:dashboard": "node --test scripts/dashboard/*.test.mjs"
+    "test:dashboard": "node --test scripts/dashboard/*.test.mjs",
+    "metrics:generate": "python3 metrics/collect_metrics.py",
+    "test:metrics": "python3 -m unittest discover -s metrics/tests -v"
   },
   "dependencies": {
     "@playwright/test": "1.66.0",
@@ -31,9 +33,13 @@
   },
   "devDependencies": {
     "@types/node": "24.10.1",
-    "allure-commandline": "2.46.2",
+    "allure": "3.34.1",
+    "allure-js-commons": "3.16.0",
     "fast-xml-parser": "5.12.1",
     "husky": "9.1.7",
     "typescript": "5.9.3"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }
