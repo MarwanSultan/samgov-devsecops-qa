@@ -35,7 +35,7 @@
     "@types/node": "24.10.1",
     "allure": "3.34.1",
     "allure-js-commons": "3.16.0",
-    "fast-xml-parser": "5.12.1",
+    "fast-xml-parser": "5.12.2",
     "husky": "9.1.7",
     "typescript": "5.9.3"
   },
